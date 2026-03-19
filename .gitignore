@@ -1,0 +1,12 @@
+.DS_Store
+.idea
+.next
+coverage
+node_modules
+playwright-report
+test-results
+.env
+*.log
+dist
+generated
+*.tsbuildinfo

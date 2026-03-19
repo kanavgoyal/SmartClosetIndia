@@ -1,0 +1,549 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum ThemePreference {
+  SYSTEM
+  LIGHT
+  DARK
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  PUSH
+}
+
+enum AppNotificationType {
+  LAUNDRY_RETURN_REMINDER
+  TRIP_PACKING_REMINDER
+  MORNING_RECOMMENDATION_REMINDER
+}
+
+enum ClosetCategory {
+  TOP
+  BOTTOM
+  OUTERWEAR
+  FOOTWEAR
+  ACCESSORY
+  FORMAL
+  ACTIVEWEAR
+  LOUNGEWEAR
+  OTHER
+}
+
+enum ClosetZoneType {
+  HANGING
+  DRAWER
+  SHELF
+  STORAGE
+  ENTRYWAY
+  LAUNDRY
+  OTHER
+}
+
+enum ClothingItemStatus {
+  AVAILABLE
+  IN_LAUNDRY
+  IN_DRY_CLEAN
+  IN_IRONING
+  IN_ALTERATION
+  IN_STORAGE
+  PACKED
+  DAMAGED
+  LENT_OUT
+  RETIRED
+}
+
+enum ClothingImageSource {
+  USER_UPLOAD
+  IMPORTED
+  AI_GENERATED
+}
+
+enum FitSentiment {
+  TOO_SMALL
+  JUST_RIGHT
+  TOO_LARGE
+}
+
+enum OutfitItemRole {
+  CORE
+  LAYER
+  ACCESSORY
+  FOOTWEAR
+}
+
+enum LaundryBatchStatus {
+  ACTIVE
+  WASHING
+  DRYING
+  COMPLETED
+  SENT
+  IN_SERVICE
+  READY_FOR_RETURN
+  RETURNED
+  CANCELLED
+}
+
+enum LaundryServiceType {
+  LAUNDRY
+  DRY_CLEAN
+  IRONING
+  ALTERATION
+}
+
+enum TripStatus {
+  DRAFT
+  READY
+  ARCHIVED
+}
+
+enum TripType {
+  LEISURE
+  BUSINESS
+  EVENT
+  BEACH
+  ADVENTURE
+}
+
+enum WishlistPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum WishlistStatus {
+  ACTIVE
+  PURCHASED
+  DISMISSED
+}
+
+enum RecommendationTargetType {
+  CLOTHING_ITEM
+  OUTFIT
+  TRIP
+  WISHLIST_ITEM
+}
+
+enum RecommendationSignal {
+  LIKE
+  DISLIKE
+  SAVED
+  DISMISSED
+  TOO_FORMAL
+  TOO_CASUAL
+  WRONG_FIT
+  BOUGHT
+}
+
+enum AccountDeletionRequestStatus {
+  PENDING
+  CANCELLED
+}
+
+model User {
+  id                   String                   @id @default(cuid())
+  name                 String?
+  email                String                   @unique
+  emailVerified        DateTime?
+  image                String?
+  hashedPassword       String?
+  role                 UserRole                 @default(USER)
+  onboardingCompleted  Boolean                  @default(false)
+  onboardingCompletedAt DateTime?
+  preferences          UserPreferences?
+  bodyProfile          BodyProfile?
+  accounts             Account[]
+  sessions             Session[]
+  closetZones          ClosetZone[]
+  clothingItems        ClothingItem[]
+  brandFitMemories     BrandFitMemory[]
+  outfits              Outfit[]
+  laundryBatches       LaundryBatch[]
+  trips                Trip[]
+  wishlistItems        WishlistItem[]
+  recommendationFeedback RecommendationFeedback[]
+  notifications        AppNotification[]
+  accountDeletionRequest AccountDeletionRequest?
+  createdAt            DateTime                 @default(now())
+  updatedAt            DateTime                 @updatedAt
+}
+
+model UserPreferences {
+  id                      String          @id @default(cuid())
+  userId                  String          @unique
+  city                    String?
+  stylePreferences        String[]
+  commonUseCases          String[]
+  wardrobeGoals           String[]
+  notificationPreferences String[]
+  laundryReminderEnabled  Boolean         @default(true)
+  tripPackingReminderEnabled Boolean      @default(true)
+  morningRecommendationReminderEnabled Boolean @default(false)
+  reminderLeadHours       Int             @default(24)
+  morningReminderTime     String          @default("08:00")
+  themePreference         ThemePreference @default(SYSTEM)
+  isProfilePrivate        Boolean         @default(false)
+  aiImageAnalysisConsent  Boolean         @default(false)
+  user                    User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt               DateTime        @default(now())
+  updatedAt               DateTime        @updatedAt
+}
+
+model BodyProfile {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  fitPreferences String[]
+  heightCm       Int?
+  weightKg       Decimal? @db.Decimal(5, 2)
+  topSize        String?
+  bottomSize     String?
+  shoeSize       String?
+  notes          String?
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+model ClosetZone {
+  id          String         @id @default(cuid())
+  userId      String
+  name        String
+  type        ClosetZoneType @default(OTHER)
+  description String?
+  sortOrder   Int            @default(0)
+  isDefault   Boolean        @default(false)
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items       ClothingItem[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@unique([userId, name])
+}
+
+model ClothingItem {
+  id               String               @id @default(cuid())
+  userId           String
+  zoneId           String?
+  name             String
+  category         ClosetCategory       @default(OTHER)
+  subcategory      String?
+  status           ClothingItemStatus   @default(AVAILABLE)
+  statusUpdatedAt  DateTime             @default(now())
+  primaryColor     String?
+  brand            String?
+  sizeLabel        String?
+  fitLabel         String?
+  notes            String?
+  tags             String[]
+  seasonTags       String[]
+  occasionTags     String[]
+  purchaseDate     DateTime?
+  purchasePrice    Decimal?             @db.Decimal(10, 2)
+  wearCount        Int                  @default(0)
+  lastWornAt       DateTime?
+  favorite         Boolean              @default(false)
+  user             User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  zone             ClosetZone?          @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  images           ClothingImage[]
+  attributes       ClothingAttributes?
+  outfitItems      OutfitItem[]
+  laundryItems     LaundryBatchItem[]
+  tripPackingItems TripPackingItem[]
+  feedback         RecommendationFeedback[]
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  @@index([userId, category, status])
+  @@map("ClosetItem")
+}
+
+model ClothingImage {
+  id         String              @id @default(cuid())
+  itemId     String
+  url        String
+  storageKey String?
+  filename   String?
+  mimeType   String?
+  bytes      Int?
+  width      Int?
+  height     Int?
+  source     ClothingImageSource @default(USER_UPLOAD)
+  isPrimary  Boolean             @default(false)
+  sortOrder  Int                 @default(0)
+  analyzedAt DateTime?
+  item       ClothingItem        @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+
+  @@index([itemId, isPrimary])
+}
+
+model ClothingAttributes {
+  id                    String       @id @default(cuid())
+  itemId                String       @unique
+  material              String?
+  pattern               String?
+  colorFamily           String?
+  fitTags               String[]
+  careTags              String[]
+  careNotes             String?
+  warmthRating          Int?
+  formalityRating       Int?
+  stretchRating         Int?
+  waterResistanceRating Int?
+  aiSummary             String?
+  item                  ClothingItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+}
+
+model BrandFitMemory {
+  id              String         @id @default(cuid())
+  userId          String
+  brand           String
+  category        ClosetCategory?
+  usualSize       String?
+  recommendedSize String?
+  sentiment       FitSentiment?
+  notes           String?
+  lastConfirmedAt DateTime?
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@unique([userId, brand, category])
+}
+
+model Outfit {
+  id         String                   @id @default(cuid())
+  userId     String
+  name       String
+  occasion   String?
+  notes      String?
+  wornAt     DateTime?
+  rating     Int?
+  isFavorite Boolean                  @default(false)
+  user       User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items      OutfitItem[]
+  feedback   RecommendationFeedback[]
+  createdAt  DateTime                 @default(now())
+  updatedAt  DateTime                 @updatedAt
+
+  @@index([userId, wornAt])
+}
+
+model OutfitItem {
+  id             String         @id @default(cuid())
+  outfitId       String
+  clothingItemId String
+  role           OutfitItemRole @default(CORE)
+  sortOrder      Int            @default(0)
+  outfit         Outfit         @relation(fields: [outfitId], references: [id], onDelete: Cascade)
+  clothingItem   ClothingItem   @relation(fields: [clothingItemId], references: [id], onDelete: Cascade)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@unique([outfitId, clothingItemId])
+}
+
+model LaundryBatch {
+  id               String             @id @default(cuid())
+  userId           String
+  name             String?
+  serviceType      LaundryServiceType @default(LAUNDRY)
+  vendorName       String?
+  status           LaundryBatchStatus @default(SENT)
+  sentAt           DateTime           @default(now())
+  expectedReturnAt DateTime?
+  actualReturnAt   DateTime?
+  startedAt        DateTime           @default(now())
+  completedAt      DateTime?
+  notes            String?
+  user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items            LaundryBatchItem[]
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([userId, status, sentAt])
+}
+
+model LaundryBatchItem {
+  id                  String             @id @default(cuid())
+  batchId             String
+  clothingItemId      String
+  statusBeforeService ClothingItemStatus?
+  statusAppliedOnSend ClothingItemStatus?
+  statusAfterReturn   ClothingItemStatus?
+  careNotes           String?
+  cleanedAt           DateTime?
+  returnedAt          DateTime?
+  batch               LaundryBatch       @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  clothingItem        ClothingItem       @relation(fields: [clothingItemId], references: [id], onDelete: Cascade)
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+
+  @@unique([batchId, clothingItemId])
+}
+
+model Trip {
+  id          String                   @id @default(cuid())
+  userId      String
+  title       String
+  destination String?
+  startDate   DateTime?
+  endDate     DateTime?
+  tripType    TripType                 @default(LEISURE)
+  occasionMix String[]
+  status      TripStatus               @default(DRAFT)
+  notes       String?
+  weatherSummary String?
+  user        User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  packingItems TripPackingItem[]
+  feedback    RecommendationFeedback[]
+  createdAt   DateTime                 @default(now())
+  updatedAt   DateTime                 @updatedAt
+
+  @@index([userId, startDate, status])
+  @@map("PackingTrip")
+}
+
+model TripPackingItem {
+  id             String       @id @default(cuid())
+  tripId         String
+  clothingItemId String?
+  name           String
+  quantity       Int          @default(1)
+  packed         Boolean      @default(false)
+  recommended    Boolean      @default(false)
+  notes          String?
+  trip           Trip         @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  clothingItem   ClothingItem? @relation(fields: [clothingItemId], references: [id], onDelete: SetNull)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([tripId, packed])
+  @@map("PackingListItem")
+}
+
+model WishlistItem {
+  id           String           @id @default(cuid())
+  userId       String
+  name         String
+  brand        String?
+  category     ClosetCategory?
+  targetPrice  Decimal?         @db.Decimal(10, 2)
+  currentPrice Decimal?         @db.Decimal(10, 2)
+  productUrl   String?
+  notes        String?
+  priority     WishlistPriority @default(MEDIUM)
+  status       WishlistStatus   @default(ACTIVE)
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  feedback     RecommendationFeedback[]
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+}
+
+model RecommendationFeedback {
+  id             String                   @id @default(cuid())
+  userId         String
+  targetType     RecommendationTargetType
+  signal         RecommendationSignal
+  score          Int?
+  reason         String?
+  clothingItemId String?
+  outfitId       String?
+  tripId         String?
+  wishlistItemId String?
+  user           User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clothingItem   ClothingItem?            @relation(fields: [clothingItemId], references: [id], onDelete: SetNull)
+  outfit         Outfit?                  @relation(fields: [outfitId], references: [id], onDelete: SetNull)
+  trip           Trip?                    @relation(fields: [tripId], references: [id], onDelete: SetNull)
+  wishlistItem   WishlistItem?            @relation(fields: [wishlistItemId], references: [id], onDelete: SetNull)
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+
+  @@index([userId, targetType, createdAt])
+}
+
+model AppNotification {
+  id           String              @id @default(cuid())
+  userId       String
+  type         AppNotificationType
+  channel      NotificationChannel @default(IN_APP)
+  dedupeKey    String              @unique
+  title        String
+  message      String
+  href         String?
+  scheduledFor DateTime?
+  deliveredAt  DateTime?
+  readAt       DateTime?
+  dismissedAt  DateTime?
+  metadata     Json?
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  @@index([userId, readAt, dismissedAt, createdAt])
+}
+
+model AccountDeletionRequest {
+  id          String                       @id @default(cuid())
+  userId      String                       @unique
+  status      AccountDeletionRequestStatus @default(PENDING)
+  reason      String?
+  requestedAt DateTime                     @default(now())
+  cancelledAt DateTime?
+  user        User                         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime                     @default(now())
+  updatedAt   DateTime                     @updatedAt
+
+  @@index([status, requestedAt])
+}
