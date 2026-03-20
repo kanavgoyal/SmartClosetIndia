@@ -110,6 +110,7 @@ export function ClothingImageUploader({
       const validationError = validateWardrobeImageFile({
         type: file.type,
         size: file.size,
+        name: file.name,
       });
 
       if (validationError) {

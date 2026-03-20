@@ -38,6 +38,7 @@ function mapOutfit(item: {
         | "LENT_OUT"
         | "RETIRED";
       brand: string | null;
+      primaryColor: string | null;
       images: Array<{ url: string }>;
     };
   }>;
@@ -59,6 +60,7 @@ function mapOutfit(item: {
       status: outfitItem.clothingItem.status,
       role: outfitItem.role,
       brand: outfitItem.clothingItem.brand,
+      primaryColor: outfitItem.clothingItem.primaryColor,
       imageUrl: outfitItem.clothingItem.images[0]?.url ?? null,
     })),
   };
@@ -133,6 +135,7 @@ export async function getOutfitBuilderData(
                 category: true,
                 status: true,
                 brand: true,
+                primaryColor: true,
                 images: {
                   orderBy: { sortOrder: "asc" },
                   take: 1,
@@ -198,6 +201,7 @@ export async function getOutfitDetailData(
                 category: true,
                 status: true,
                 brand: true,
+                primaryColor: true,
                 images: {
                   orderBy: { sortOrder: "asc" },
                   take: 1,

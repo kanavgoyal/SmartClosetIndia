@@ -8,6 +8,7 @@ import { markLaundryBatchReturnedAction, updateLaundryBatchStatusAction } from "
 import type { LaundryBatchDetail } from "@/features/laundry/queries";
 import { getClothingItemStatusLabel } from "@/features/wardrobe/status";
 import { notify } from "@/lib/toast";
+import { WardrobeImage } from "@/components/shared/wardrobe-image";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -188,8 +189,14 @@ export function LaundryBatchDetailView({ batch }: LaundryBatchDetailProps) {
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                 <div className="flex h-[72px] w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-[1rem] bg-secondary/60">
                   {item.imageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={item.imageUrl} alt={item.name} className="h-full w-full object-cover" />
+                    <WardrobeImage
+                      src={item.imageUrl}
+                      alt={item.name}
+                      name={item.name}
+                      category={item.category}
+                      color={item.primaryColor}
+                      className="h-full w-full object-cover"
+                    />
                   ) : (
                     <PackageCheck className="h-5 w-5 text-muted-foreground" />
                   )}

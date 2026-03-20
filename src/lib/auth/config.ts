@@ -1,5 +1,5 @@
 import { compare } from "bcryptjs";
-import type { NextAuthConfig } from "next-auth";
+import type { NextAuthConfig, User } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -12,8 +12,65 @@ const signInSchema = z.object({
   password: z.string().min(8),
 });
 
+export async function authorizeCredentials(credentials: unknown): Promise<User | null> {
+  const parsed = signInSchema.safeParse(credentials);
+
+  if (!parsed.success) {
+    return null;
+  }
+
+  const { email, password } = parsed.data;
+
+  const user = await db.user.findUnique({
+    where: { email },
+    select: userAuthSelect,
+  });
+
+  if (
+    email === env.DEMO_USER_EMAIL &&
+    password === env.DEMO_USER_PASSWORD &&
+    !user
+  ) {
+    return {
+      id: "demo-user",
+      email,
+      name: "Demo User",
+      role: "ADMIN" as const,
+      onboardingCompleted: true,
+      city: "Bengaluru",
+      themePreference: "SYSTEM" as const,
+      isProfilePrivate: false,
+      aiImageAnalysisConsent: true,
+    };
+  }
+
+  if (!user?.hashedPassword) {
+    return null;
+  }
+
+  const isPasswordValid = await compare(password, user.hashedPassword);
+
+  if (!isPasswordValid) {
+    return null;
+  }
+
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    image: user.image,
+    role: user.role,
+    onboardingCompleted: user.onboardingCompleted,
+    city: user.preferences?.city ?? null,
+    themePreference: user.preferences?.themePreference ?? "SYSTEM",
+    isProfilePrivate: user.preferences?.isProfilePrivate ?? false,
+    aiImageAnalysisConsent: user.preferences?.aiImageAnalysisConsent ?? false,
+  };
+}
+
 export const authConfig = {
   secret: env.AUTH_SECRET,
+  trustHost: true,
   session: {
     strategy: "jwt",
   },
@@ -28,55 +85,7 @@ export const authConfig = {
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
-        const parsed = signInSchema.safeParse(credentials);
-
-        if (!parsed.success) {
-          return null;
-        }
-
-        const { email, password } = parsed.data;
-
-        if (email === env.DEMO_USER_EMAIL && password === env.DEMO_USER_PASSWORD) {
-          return {
-            id: "demo-user",
-            email,
-            name: "Demo User",
-            role: "ADMIN",
-            onboardingCompleted: true,
-            city: "Bengaluru",
-            themePreference: "SYSTEM",
-            isProfilePrivate: false,
-            aiImageAnalysisConsent: true,
-          };
-        }
-
-        const user = await db.user.findUnique({
-          where: { email },
-          select: userAuthSelect,
-        });
-
-        if (!user?.hashedPassword) {
-          return null;
-        }
-
-        const isPasswordValid = await compare(password, user.hashedPassword);
-
-        if (!isPasswordValid) {
-          return null;
-        }
-
-        return {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          image: user.image,
-          role: user.role,
-          onboardingCompleted: user.onboardingCompleted,
-          city: user.preferences?.city ?? null,
-          themePreference: user.preferences?.themePreference ?? "SYSTEM",
-          isProfilePrivate: user.preferences?.isProfilePrivate ?? false,
-          aiImageAnalysisConsent: user.preferences?.aiImageAnalysisConsent ?? false,
-        };
+        return authorizeCredentials(credentials);
       },
     }),
   ],

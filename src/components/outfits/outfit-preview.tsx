@@ -2,6 +2,7 @@
 
 import { ImageIcon, Sparkles } from "lucide-react";
 import type { OutfitWardrobeItem } from "@/features/outfits/types";
+import { WardrobeImage } from "@/components/shared/wardrobe-image";
 import { EmptyState } from "@/components/states/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -35,8 +36,14 @@ export function OutfitPreview({ items }: OutfitPreviewProps) {
           >
             <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-[1.25rem] bg-secondary/60">
               {item.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={item.imageUrl} alt={item.name} className="h-full w-full object-cover" />
+                <WardrobeImage
+                  src={item.imageUrl}
+                  alt={item.name}
+                  name={item.name}
+                  category={item.category}
+                  color={item.primaryColor}
+                  className="h-full w-full object-cover"
+                />
               ) : (
                 <ImageIcon className="h-6 w-6 text-muted-foreground" />
               )}

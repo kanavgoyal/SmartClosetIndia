@@ -39,6 +39,7 @@ export type LaundryBatchDetail = LaundryBatchSummary & {
     name: string;
     category: string;
     brand: string | null;
+    primaryColor: string | null;
     imageUrl: string | null;
     currentStatus: ClothingItemStatus;
     statusBeforeService: ClothingItemStatus | null;
@@ -195,6 +196,7 @@ export async function getLaundryBatchDetailData(
               name: true,
               category: true,
               brand: true,
+              primaryColor: true,
               status: true,
               images: {
                 orderBy: { sortOrder: "asc" },
@@ -221,6 +223,7 @@ export async function getLaundryBatchDetailData(
         name: item.clothingItem.name,
         category: item.clothingItem.category,
         brand: item.clothingItem.brand,
+        primaryColor: item.clothingItem.primaryColor,
         imageUrl: item.clothingItem.images[0]?.url ?? null,
         currentStatus: item.clothingItem.status,
         statusBeforeService: item.statusBeforeService,

@@ -111,7 +111,7 @@ describe("ShoppingIntelligenceDashboard", () => {
   it("supports wishlist feedback actions and low-data empty state", async () => {
     const user = userEvent.setup();
 
-    const { rerender } = render(
+    const { unmount } = render(
       <ShoppingIntelligenceDashboard
         data={{
           wardrobeItemCount: 4,
@@ -158,7 +158,9 @@ describe("ShoppingIntelligenceDashboard", () => {
       signal: RecommendationSignal.BOUGHT,
     });
 
-    rerender(
+    unmount();
+
+    render(
       <ShoppingIntelligenceDashboard
         data={{
           wardrobeItemCount: 0,

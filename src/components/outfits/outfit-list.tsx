@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Heart, Search, Shirt, Sparkles, Stars } from "lucide-react";
+import { WardrobeImage } from "@/components/shared/wardrobe-image";
 import { duplicateOutfitAction, setOutfitFavoriteAction } from "@/features/outfits/actions";
 import type { OutfitSummary } from "@/features/outfits/types";
 import { notify } from "@/lib/toast";
@@ -208,8 +209,14 @@ export function OutfitList({ outfits }: OutfitListProps) {
                           className="flex aspect-square items-center justify-center overflow-hidden rounded-[1rem] bg-secondary/60"
                         >
                           {item.imageUrl ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={item.imageUrl} alt={item.name} className="h-full w-full object-cover" />
+                            <WardrobeImage
+                              src={item.imageUrl}
+                              alt={item.name}
+                              name={item.name}
+                              category={item.category}
+                              color={item.primaryColor}
+                              className="h-full w-full object-cover"
+                            />
                           ) : (
                             <Shirt className="h-4 w-4 text-muted-foreground" />
                           )}
@@ -226,4 +233,3 @@ export function OutfitList({ outfits }: OutfitListProps) {
     </Card>
   );
 }
-

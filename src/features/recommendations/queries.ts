@@ -158,6 +158,7 @@ function mapWardrobeItem(item: {
   occasionTags: string[];
   seasonTags: string[];
   brand: string | null;
+  primaryColor: string | null;
   images: Array<{ url: string }>;
 }): RecommendationWardrobeItem & RecommendationDisplayItem {
   return {
@@ -170,6 +171,7 @@ function mapWardrobeItem(item: {
     occasionTags: item.occasionTags,
     seasonTags: item.seasonTags,
     brand: item.brand,
+    primaryColor: item.primaryColor,
     imageUrl: item.images[0]?.url ?? null,
   };
 }
@@ -233,6 +235,7 @@ async function loadRecommendationSourceData(
         occasionTags: true,
         seasonTags: true,
         brand: true,
+        primaryColor: true,
         images: {
           orderBy: { sortOrder: "asc" },
           take: 1,
@@ -263,6 +266,7 @@ async function loadRecommendationSourceData(
                 occasionTags: true,
                 seasonTags: true,
                 brand: true,
+                primaryColor: true,
                 images: {
                   orderBy: { sortOrder: "asc" },
                   take: 1,

@@ -19,6 +19,7 @@ export type OutfitSummaryItem = {
   status: ClothingItemStatus;
   role: OutfitItemRole;
   brand: string | null;
+  primaryColor?: string | null;
   imageUrl: string | null;
 };
 

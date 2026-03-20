@@ -10,6 +10,7 @@ import {
   WashingMachine,
 } from "lucide-react";
 import type { HomeDashboardData } from "@/features/dashboard/queries";
+import { WardrobeImage } from "@/components/shared/wardrobe-image";
 import { EmptyState } from "@/components/states/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -291,10 +292,11 @@ export function HomeDashboard({ data }: HomeDashboardProps) {
                   >
                     <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[1rem] bg-secondary/70">
                       {item.imageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
+                        <WardrobeImage
                           src={item.imageUrl}
                           alt={item.name}
+                          name={item.name}
+                          category={item.category}
                           className="h-full w-full object-cover"
                         />
                       ) : (

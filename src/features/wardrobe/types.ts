@@ -54,7 +54,7 @@ export type EditableClothingItem = {
   status: ClothingItemStatus;
   notes: string | null;
   purchaseDate: Date | null;
-  purchasePrice: unknown;
+  purchasePrice: number | null;
   wearCount: number;
   favorite: boolean;
   statusUpdatedAt: Date;

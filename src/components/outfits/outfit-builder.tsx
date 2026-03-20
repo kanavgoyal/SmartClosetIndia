@@ -6,6 +6,7 @@ import { Heart, LoaderCircle, Plus, RefreshCw, Shirt, Sparkles, Stars } from "lu
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
+import { WardrobeImage } from "@/components/shared/wardrobe-image";
 import {
   duplicateOutfitAction,
   saveOutfitAction,
@@ -367,10 +368,12 @@ export function OutfitBuilder({
                           >
                             <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-[1.15rem] bg-secondary/60">
                               {item.imageUrl ? (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img
+                                <WardrobeImage
                                   src={item.imageUrl}
                                   alt={item.name}
+                                  name={item.name}
+                                  category={item.category}
+                                  color={item.primaryColor}
                                   className="h-full w-full object-cover"
                                 />
                               ) : (
@@ -504,10 +507,12 @@ export function OutfitBuilder({
                             className="flex aspect-square items-center justify-center overflow-hidden rounded-[1rem] bg-secondary/60"
                           >
                             {item.imageUrl ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
+                              <WardrobeImage
                                 src={item.imageUrl}
                                 alt={item.name}
+                                name={item.name}
+                                category={item.category}
+                                color={item.primaryColor}
                                 className="h-full w-full object-cover"
                               />
                             ) : (

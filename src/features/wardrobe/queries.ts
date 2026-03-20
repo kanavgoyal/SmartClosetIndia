@@ -104,6 +104,9 @@ function mapEditableClothingItem(item: {
   createdAt: Date;
   updatedAt: Date;
 }): EditableClothingItem {
+  const normalizedPurchasePrice =
+    item.purchasePrice == null ? null : Number(item.purchasePrice);
+
   return {
     id: item.id,
     name: item.name,
@@ -116,7 +119,7 @@ function mapEditableClothingItem(item: {
     status: item.status,
     notes: item.notes,
     purchaseDate: item.purchaseDate,
-    purchasePrice: item.purchasePrice,
+    purchasePrice: Number.isFinite(normalizedPurchasePrice) ? normalizedPurchasePrice : null,
     wearCount: item.wearCount,
     favorite: item.favorite,
     statusUpdatedAt: item.statusUpdatedAt,

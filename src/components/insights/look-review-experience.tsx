@@ -11,6 +11,7 @@ import {
   validateLookPhotoFile,
   type LookReviewFormValues,
 } from "@/features/outfit-review/schemas";
+import { WardrobeImage } from "@/components/shared/wardrobe-image";
 import type {
   LookPhotoMetadata,
   LookReviewResult,
@@ -301,8 +302,14 @@ export function LookReviewExperience({
                       >
                         <div className="flex h-[72px] w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-[1rem] bg-secondary/60">
                           {item.imageUrl ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={item.imageUrl} alt={item.name} className="h-full w-full object-cover" />
+                            <WardrobeImage
+                              src={item.imageUrl}
+                              alt={item.name}
+                              name={item.name}
+                              category={item.category}
+                              color={item.primaryColor}
+                              className="h-full w-full object-cover"
+                            />
                           ) : (
                             <Shirt className="h-5 w-5 text-muted-foreground" />
                           )}

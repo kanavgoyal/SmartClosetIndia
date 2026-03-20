@@ -14,11 +14,14 @@ const eslintConfig = [
   {
     ignores: [
       ".next/**",
+      ".next-verify/**",
+      ".next-playwright/**",
       "coverage/**",
       "dist/**",
       "node_modules/**",
       "next-env.d.ts",
-      "prisma/seed.cjs",
+      "prisma/**/*.cjs",
+      "scripts/**/*.cjs",
     ],
   },
 ];

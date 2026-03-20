@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Shirt } from "lucide-react";
+import { WardrobeImage } from "@/components/shared/wardrobe-image";
 import type { UploadedWardrobeImage } from "@/features/wardrobe/upload";
 import { cn } from "@/lib/utils";
 
@@ -24,10 +25,10 @@ export function ClothingItemGallery({ images, itemName }: ClothingItemGalleryPro
     <div className="space-y-4">
       <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] border border-border/70 bg-secondary/40">
         {selectedImage ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <WardrobeImage
             src={selectedImage.url}
             alt={selectedImage.filename || itemName}
+            name={itemName}
             className="h-full w-full object-cover"
           />
         ) : (
@@ -56,8 +57,12 @@ export function ClothingItemGallery({ images, itemName }: ClothingItemGalleryPro
                   : "border-border/70 hover:border-primary/40",
               )}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={image.url} alt={image.filename || itemName} className="h-full w-full object-cover" />
+              <WardrobeImage
+                src={image.url}
+                alt={image.filename || itemName}
+                name={itemName}
+                className="h-full w-full object-cover"
+              />
             </button>
           ))}
         </div>

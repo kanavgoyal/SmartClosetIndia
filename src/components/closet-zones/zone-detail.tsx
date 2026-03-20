@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { EmptyState } from "@/components/states/empty-state";
+import { WardrobeImage } from "@/components/shared/wardrobe-image";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -117,8 +118,14 @@ export function ZoneDetail({ zone, items, suggestions }: ClosetZoneDetailData) {
                         <div className="flex items-start gap-4">
                           <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-[1rem] bg-secondary/60">
                             {primaryImage ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img src={primaryImage.url} alt={item.name} className="h-full w-full object-cover" />
+                              <WardrobeImage
+                                src={primaryImage.url}
+                                alt={item.name}
+                                name={item.name}
+                                category={item.category}
+                                color={item.primaryColor}
+                                className="h-full w-full object-cover"
+                              />
                             ) : (
                               <Shirt className="h-5 w-5 text-muted-foreground" />
                             )}

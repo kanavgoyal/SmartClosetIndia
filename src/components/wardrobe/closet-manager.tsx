@@ -4,6 +4,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useState, useTransit
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowUpRight, Heart, LayoutGrid, List, PencilLine, Plus, Search, Shirt, SlidersHorizontal } from "lucide-react";
+import { WardrobeImage } from "@/components/shared/wardrobe-image";
 import { EmptyState } from "@/components/states/empty-state";
 import { ClothingItemForm } from "@/components/wardrobe/clothing-item-form";
 import { Badge } from "@/components/ui/badge";
@@ -68,8 +69,14 @@ function WardrobeItemCard({
         <>
           <div className="relative aspect-[4/3] overflow-hidden bg-secondary/40">
             {primaryImage ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={primaryImage.url} alt={item.name} className="h-full w-full object-cover" />
+              <WardrobeImage
+                src={primaryImage.url}
+                alt={item.name}
+                name={item.name}
+                category={item.category}
+                color={item.primaryColor}
+                className="h-full w-full object-cover"
+              />
             ) : (
               <div className="flex h-full items-center justify-center text-muted-foreground">
                 <Shirt className="h-8 w-8" />
@@ -120,8 +127,14 @@ function WardrobeItemCard({
         <div className="flex items-start gap-4">
           <div className="relative h-24 w-24 flex-none overflow-hidden rounded-[1.25rem] bg-secondary/40">
             {primaryImage ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={primaryImage.url} alt={item.name} className="h-full w-full object-cover" />
+              <WardrobeImage
+                src={primaryImage.url}
+                alt={item.name}
+                name={item.name}
+                category={item.category}
+                color={item.primaryColor}
+                className="h-full w-full object-cover"
+              />
             ) : (
               <div className="flex h-full items-center justify-center text-muted-foreground">
                 <Shirt className="h-6 w-6" />

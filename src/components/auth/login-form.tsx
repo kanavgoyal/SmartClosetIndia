@@ -3,9 +3,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircle } from "lucide-react";
 import Link from "next/link";
-import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { type LoginValues, loginSchema } from "@/features/auth/schemas";
 import { notify } from "@/lib/toast";
@@ -21,7 +20,7 @@ type LoginFormProps = {
 export function LoginForm({ defaultEmail = "" }: LoginFormProps) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const {
     register,
     handleSubmit,
@@ -37,22 +36,78 @@ export function LoginForm({ defaultEmail = "" }: LoginFormProps) {
   const onSubmit = (values: LoginValues) => {
     setFormError(null);
 
-    startTransition(async () => {
-      const result = await signIn("credentials", {
-        email: values.email,
-        password: values.password,
-        redirect: false,
-      });
+    setIsSubmitting(true);
 
-      if (result?.error) {
-        setFormError("Incorrect email or password.");
-        notify.error("Login failed", "Check your credentials and try again.");
-        return;
+    void (async () => {
+      try {
+        const csrfResponse = await fetch("/api/auth/csrf", {
+          method: "GET",
+          credentials: "same-origin",
+          cache: "no-store",
+        });
+
+        if (!csrfResponse.ok) {
+          throw new Error("csrf");
+        }
+
+        const { csrfToken } = (await csrfResponse.json()) as { csrfToken?: string };
+
+        if (!csrfToken) {
+          throw new Error("missing-csrf");
+        }
+
+        const callbackUrl = `${window.location.origin}/dashboard`;
+        const body = new URLSearchParams({
+          email: values.email,
+          password: values.password,
+          csrfToken,
+          callbackUrl,
+          json: "true",
+        });
+
+        const signInResponse = await fetch("/api/auth/callback/credentials", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body,
+          redirect: "follow",
+        });
+
+        if (!signInResponse.ok) {
+          throw new Error("signin");
+        }
+
+        const sessionResponse = await fetch("/api/auth/session", {
+          method: "GET",
+          credentials: "same-origin",
+          cache: "no-store",
+        });
+
+        if (!sessionResponse.ok) {
+          throw new Error("session");
+        }
+
+        const session = (await sessionResponse.json()) as {
+          user?: { id?: string };
+        };
+
+        if (!session.user?.id) {
+          setFormError("Incorrect email or password.");
+          notify.error("Login failed", "Check your credentials and try again.");
+          return;
+        }
+
+        router.push("/dashboard");
+        router.refresh();
+      } catch {
+        setFormError("Sign in could not be completed right now.");
+        notify.error("Login failed", "Please try again in a moment.");
+      } finally {
+        setIsSubmitting(false);
       }
-
-      router.push("/dashboard");
-      router.refresh();
-    });
+    })();
   };
 
   return (
@@ -87,8 +142,8 @@ export function LoginForm({ defaultEmail = "" }: LoginFormProps) {
               {formError}
             </div>
           ) : null}
-          <Button className="w-full" type="submit" disabled={isPending}>
-            {isPending ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : null}
+          <Button className="w-full" type="submit" disabled={isSubmitting}>
+            {isSubmitting ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : null}
             Continue
           </Button>
         </form>

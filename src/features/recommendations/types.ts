@@ -7,6 +7,7 @@ export type RecommendationDisplayItem = {
   category: ClosetCategory;
   status: ClothingItemStatus;
   brand: string | null;
+  primaryColor?: string | null;
   imageUrl: string | null;
 };
 
