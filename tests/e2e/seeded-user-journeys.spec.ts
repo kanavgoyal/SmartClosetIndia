@@ -139,3 +139,22 @@ test("seeded user can review shopping intelligence and wishlist guidance", async
   ).toBeVisible();
   await expect(page.getByRole("button", { name: /add to wishlist|save changes|add to wishlist/i }).first()).toBeVisible();
 });
+
+test("seeded user can prepare an outfit selection and confirm recommendations", async ({
+  page,
+}) => {
+  await loginAsSeededUser(page);
+
+  const itemName = "White Oxford Shirt";
+
+  await page.goto("/dashboard/outfits", { waitUntil: "domcontentloaded" });
+  await page.getByPlaceholder(/search wardrobe items/i).fill(itemName);
+  await page
+    .getByRole("button", { name: /White Oxford Shirt TOP AVAILABLE/i })
+    .click();
+  await expect(page.getByText(itemName).last()).toBeVisible();
+
+  await page.goto("/dashboard", { waitUntil: "domcontentloaded" });
+  await expect(page.getByText("Today's recommendation", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: /open outfits/i })).toBeVisible();
+});

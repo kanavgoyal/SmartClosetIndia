@@ -212,6 +212,7 @@ export function ClosetManager({ zones, items }: ClosetManagerProps) {
   const [isFavoritePending, startFavoriteTransition] = useTransition();
   const [localItems, setLocalItems] = useState(items);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(items[0]?.id ?? null);
+  const [isCreatingNewItem, setIsCreatingNewItem] = useState(false);
   const [editorKey, setEditorKey] = useState(0);
   const queryState = useMemo(
     () => parseWardrobeQueryState(Object.fromEntries(searchParams.entries())),
@@ -252,13 +253,19 @@ export function ClosetManager({ zones, items }: ClosetManagerProps) {
     [localItems, queryState, deferredSearchValue],
   );
   const filterOptions = useMemo(() => getWardrobeFilterOptions(localItems), [localItems]);
-  const selectedItem = localItems.find((item) => item.id === selectedItemId) ?? null;
+  const selectedItem = isCreatingNewItem
+    ? null
+    : localItems.find((item) => item.id === selectedItemId) ?? null;
 
   useEffect(() => {
     if (!filteredItems.length) {
-      if (selectedItemId !== null) {
+      if (selectedItemId !== null && !isCreatingNewItem) {
         setSelectedItemId(null);
       }
+      return;
+    }
+
+    if (isCreatingNewItem) {
       return;
     }
 
@@ -266,7 +273,7 @@ export function ClosetManager({ zones, items }: ClosetManagerProps) {
     if (!stillVisible) {
       setSelectedItemId(filteredItems[0]?.id ?? null);
     }
-  }, [filteredItems, selectedItemId]);
+  }, [filteredItems, isCreatingNewItem, selectedItemId]);
 
   const hasActiveFilters = Boolean(
     queryState.q ||
@@ -336,6 +343,7 @@ export function ClosetManager({ zones, items }: ClosetManagerProps) {
                 <Button
                   type="button"
                   onClick={() => {
+                    setIsCreatingNewItem(true);
                     setSelectedItemId(null);
                     setEditorKey((current) => current + 1);
                   }}
@@ -502,6 +510,7 @@ export function ClosetManager({ zones, items }: ClosetManagerProps) {
                     isSelected={selectedItemId === item.id}
                     isTogglingFavorite={isFavoritePending}
                     onSelect={() => {
+                      setIsCreatingNewItem(false);
                       setSelectedItemId(item.id);
                       setEditorKey((current) => current + 1);
                     }}
@@ -520,6 +529,7 @@ export function ClosetManager({ zones, items }: ClosetManagerProps) {
           zones={zones}
           item={selectedItem}
           onSaved={() => {
+            setIsCreatingNewItem(false);
             setEditorKey((current) => current + 1);
           }}
         />
